@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiya Mony | 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --chilli: #ff1e1e;
+            --gold: #ffd700;
+            --roselle: #e91e63;
+            --dark: #050505;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        canvas { position: fixed; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        #music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 10px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Hero / First Page */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            background: radial-gradient(circle, #2a0000 0%, #050505 100%);
+        }
+
+        .countdown {
+            color: var(--roselle);
+            letter-spacing: 5px;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .main-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(4rem, 15vw, 8rem);
+            color: var(--gold);
+            margin: 0;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .brainless-title {
+            font-size: 1.8rem;
+            color: var(--chilli);
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-top: -10px;
+            text-shadow: 0 0 10px rgba(255, 30, 30, 0.5);
+        }
+
+        /* Nickname Section */
+        .nick-section { padding: 50px 5%; position: relative; z-index: 2; }
+
+        .nick-card {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            margin: 80px 0;
+            padding: 40px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            backdrop-filter: blur(10px);
+            transition: 0.6s ease;
+        }
+
+        .nick-card:hover { border-color: var(--gold); transform: translateY(-10px); }
+
+        .nick-card img {
+            width: 320px;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+        }
+
+        .nick-content { padding: 0 50px; }
+
+        .nick-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .nick-desc {
+            font-style: italic;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #efefef;
+        }
+
+        /* Traits Section */
+        .traits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 80px 10%;
+            z-index: 2;
+            position: relative;
+            text-align: center;
+        }
+
+        .trait-box {
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border-top: 1px solid var(--gold);
+        }
+
+        .trait-box h3 { font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: var(--gold); }
+
+        /* Floating Flower Trail */
+        .flower-trail {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            font-size: 24px;
+            animation: drift 1.5s forwards linear;
+        }
+
+        @keyframes drift {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-120px) rotate(90deg) scale(0.5); opacity: 0; }
+        }
+
+        footer {
+            padding: 100px 20px;
+            text-align: center;
+            z-index: 2;
+            position: relative;
+            background: linear-gradient(transparent, #1a0000);
+        }
+
+        @media (max-width: 900px) {
+            .nick-card { flex-direction: column; text-align: center; }
+            .nick-content { padding: 30px 0; }
+            .nick-card img { width: 100%; height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="gardenCanvas"></canvas>
+
+    <button id="music-btn" onclick="toggleMusic()">🎵 Play Magic</button>
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="hero">
+        <div class="countdown" id="timer">Welcome to 2026</div>
+        <h1 class="main-name">Hiya Mony</h1>
+        <div class="brainless-title">Brainless</div>
+        <p style="margin-top: 30px; color: var(--gold); opacity: 0.8; font-style: italic;">Where the most beautiful flowers bloom just for you...</p>
+    </div>
+
+    <div class="nick-section">
+        <div class="nick-card">
+            <img src="photo1.jpg" alt="Hiya 1">
+            <div class="nick-content">
+                <div class="nick-name">Red Chilli 🌶️</div>
+                <div class="nick-desc">"Bold, spicy, and the reason my world is never boring. You have that fire that makes every moment with you an adventure. Stay spicy, my Brainless!"</div>
+            </div>
+        </div>
+
+        <div class="nick-card" style="flex-direction: row-reverse;">
+            <img src="photo2.jpg" alt="Hiya 2">
+            <div class="nick-content">
+                <div class="nick-name">Rosella 🌺</div>
+                <div class="nick-desc">"Like a Rosella flower, you are vibrant and rare. Your sweetness is hidden behind a strong spirit, and I love discovering every petal of who you are."</div>
+            </div>
+        </div>
+
+        <div class="nick-card">
+            <img src="photo3.jpg" alt="Hiya 3">
+            <div class="nick-content">
+                <div class="nick-name">Showkiss ✨</div>
+                <div class="nick-desc">"Pure elegance. You are the 'Showkiss' of my life—the most precious display of beauty I have ever seen. You are my greatest pride."</div>
+            </div>
+        </div>
+
+        <div class="nick-card" style="flex-direction: row-reverse;">
+            <img src="photo4.jpg" alt="Hiya 4">
+            <div class="nick-content">
+                <div class="nick-name">Lojjaboti 🌿</div>
+                <div class="nick-desc">"My shy, sensitive flower. The way you blush is the highlight of my day. You are precious and need to be cared for with all the love in the world."</div>
+            </div>
+        </div>
+
+        <div class="nick-card">
+            <img src="photo5.jpg" alt="Hiya 5">
+            <div class="nick-content">
+                <div class="nick-name">Butterfly 🦋</div>
+                <div class="nick-desc">"You brought colors to my life I didn't know existed. Your laughter is like the flutter of wings—light, magical, and completely free."</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="traits">
+        <div class="trait-box">
+            <h3>Your Eyes</h3>
+            <p>They hold the depth of the ocean. One look, and I am lost in your soul forever.</p>
+        </div>
+        <div class="trait-box">
+            <h3>Your Smile</h3>
+            <p>The most beautiful thing a girl can wear. It's the only sun I need in 2026.</p>
+        </div>
+        <div class="trait-box">
+            <h3>Everything</h3>
+            <p>From your cute anger to your brainless habits—I love absolutely everything about you.</p>
+        </div>
+    </div>
+
+    <footer>
+        <h2 style="font-family: 'Dancing Script'; font-size: 3.5rem; color: var(--gold);">Happy New Year, Hiya Mony!</h2>
+        <p>Another year of our beautiful madness starts now.</p>
+    </footer>
+
+    <script>
+        // Music Logic
+        const music = document.getElementById('bgMusic');
+        function toggleMusic() {
+            if (music.paused) { music.play(); document.getElementById('music-btn').innerText = "⏸ Pause Magic"; }
+            else { music.pause(); document.getElementById('music-btn').innerText = "🎵 Play Music"; }
+        }
+
+        // 2026 Countdown
+        const countDate = new Date("Jan 1, 2026 00:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const gap = countDate - now;
+            const d = Math.floor(gap / (1000 * 60 * 60 * 24));
+            const h = Math.floor((gap % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((gap % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((gap % (1000 * 60)) / 1000);
+            document.getElementById('timer').innerText = `${d}d ${h}h ${m}m ${s}s to our 2026`;
+        }, 1000);
+
+        // Flower Mouse Trail
+        const flowers = ['🌸', '🌺', '🌹', '🌷', '🦋', '✨'];
+        document.addEventListener('mousemove', (e) => {
+            if(Math.random() > 0.85) {
+                const f = document.createElement('div');
+                f.className = 'flower-trail';
+                f.innerHTML = flowers[Math.floor(Math.random() * flowers.length)];
+                f.style.left = e.clientX + 'px';
+                f.style.top = e.clientY + 'px';
+                document.body.appendChild(f);
+                setTimeout(() => f.remove(), 1500);
+            }
+        });
+
+        // Background Particles (Flowers only)
+        const canvas = document.getElementById('gardenCanvas');
+        const ctx = canvas.getContext('2d');
+        let parts = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.s = Math.random() * 25 + 10;
+                this.v = Math.random() * 0.8 + 0.2;
+                this.char = flowers[Math.floor(Math.random() * flowers.length)];
+            }
+            draw() { ctx.font = this.s + "px serif"; ctx.fillText(this.char, this.x, this.y); }
+            update() { this.y -= this.v; if(this.y < -30) this.y = canvas.height + 30; }
+        }
+        for(let i=0; i<35; i++) parts.push(new Particle());
+        function render() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            parts.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(render);
+        }
+        render();
+    </script>
+</body>
+</html>
